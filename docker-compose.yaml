@@ -1,0 +1,87 @@
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.102.0
+    container_name: otel-collector
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
+    ports:
+      - "4317:4317"  # OTLP gRPC
+      - "4318:4318"  # OTLP HTTP
+      - "8889:8889"  # metrics
+    depends_on:
+      - loki
+    networks:
+      - monitoring
+
+  loki:
+    image: grafana/loki:2.9.4
+    container_name: loki
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/loki-config.yaml
+    volumes:
+      - ./loki-config.yaml:/etc/loki/loki-config.yaml
+      - ./loki-data:/loki
+    networks:
+      - monitoring
+
+  tempo:
+    image: grafana/tempo:2.5.0
+    container_name: tempo
+    ports:
+      - "3200:3200"   # HTTP for Grafana + host curl
+    command: ["-config.file=/etc/tempo/config.yml"]
+    volumes:
+      - ./tempo.yaml:/etc/tempo/config.yml
+      - ./tempo-data:/tmp/tempo
+    networks:
+      - monitoring
+
+
+  prometheus:
+    image: prom/prometheus:v2.52.0
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports: ["9090:9090"]
+    networks: [monitoring]
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    ports: ["3000:3000"]
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    networks: [monitoring]
+    
+    
+  spring-app:
+    image: eclipse-temurin:17-jdk
+    container_name: spring-app
+    depends_on:
+      - otel-collector
+    volumes:
+      - ./app:/app
+    working_dir: /app
+    command:
+      [
+        "java",
+        "-javaagent:/app/opentelemetry-javaagent.jar",
+        "-Dotel.service.name=springboot-demo",
+        #"-Dotel.exporter.otlp.traces.endpoint=host.docker.internal:4317",
+        #"-Dotel.exporter.otlp.metrics.endpoint=host.docker.internal:4317",
+        "-Dotel.exporter.otlp.endpoint=http://otel-collector:4318",
+        "-Dotel.metrics.exporter=otlp",
+        "-Dotel.traces.exporter=none",
+        "-Dotel.logs.exporter=otlp",
+        "-jar",
+        "myapp.jar"
+      ]
+    ports:
+      - "8080:8080"
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+    driver: bridge
