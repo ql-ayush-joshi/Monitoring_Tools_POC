@@ -17,10 +17,10 @@ exporters:
     endpoint: "http://loki:3100/loki/api/v1/push"
   
   # Export traces to Tempo
-#  otlp/tempo:
-#    endpoint: "tempo:4317"
-#    tls:
-#      insecure: true
+  otlp/tempo:
+    endpoint: "tempo:4317"
+    tls:
+      insecure: true
 
   # Export metrics to Prometheus (Collector exposes metrics)
   prometheus:
@@ -32,10 +32,10 @@ service:
       receivers: [otlp]
 #      processors: [batch]
       exporters: [loki]
-#    traces:
-#      receivers: [otlp]
+    traces:
+      receivers: [otlp]
 #      processors: [batch]
-#      exporters: [otlp/tempo]
+      exporters: [otlp/tempo]
     metrics:
       receivers: [otlp]
 #      processors: [batch]

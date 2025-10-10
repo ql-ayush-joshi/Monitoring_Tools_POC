@@ -30,7 +30,7 @@ services:
     image: grafana/tempo:2.5.0
     container_name: tempo
     ports:
-      - "3200:3200"   # HTTP for Grafana + host curl
+      - "3200:3200"
     command: ["-config.file=/etc/tempo/config.yml"]
     volumes:
       - ./tempo.yaml:/etc/tempo/config.yml
@@ -72,7 +72,7 @@ services:
         #"-Dotel.exporter.otlp.metrics.endpoint=host.docker.internal:4317",
         "-Dotel.exporter.otlp.endpoint=http://otel-collector:4318",
         "-Dotel.metrics.exporter=otlp",
-        "-Dotel.traces.exporter=none",
+        "-Dotel.traces.exporter=otlp",
         "-Dotel.logs.exporter=otlp",
         "-jar",
         "myapp.jar"
