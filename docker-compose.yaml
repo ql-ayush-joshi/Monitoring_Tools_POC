@@ -41,6 +41,7 @@ services:
 
   prometheus:
     image: prom/prometheus:v2.52.0
+    container_name: prometheus
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
     ports: ["9090:9090"]
@@ -54,6 +55,18 @@ services:
       - GF_SECURITY_ADMIN_PASSWORD=admin
     networks: [monitoring]
     
+  
+  mimir:
+    image: grafana/mimir:latest
+    container_name: mimir
+    command: ["-config.file=/etc/mimir/mimir.yaml"]
+    volumes:
+      - ./mimir.yaml:/etc/mimir/mimir.yaml
+      - ./mimir-data:/data
+    ports:
+      - "9009:9009"
+    networks: [monitoring]
+      
     
   spring-app:
     image: eclipse-temurin:17-jdk
