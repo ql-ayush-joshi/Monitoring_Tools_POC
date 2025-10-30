@@ -1,0 +1,67 @@
+{
+	"ulid": "01K8AH7CQYTS2FRTCGE2AMAQ5N",
+	"minTime": 1761019939552,
+	"maxTime": 1761048000000,
+	"stats": {
+		"numSamples": 311166,
+		"numFloatSamples": 311166,
+		"numSeries": 177,
+		"numChunks": 3014
+	},
+	"compaction": {
+		"level": 2,
+		"sources": [
+			"01K82STC2HGV97G3HVB3CWQVNW",
+			"01K835D8ATEKQBCPJMG8190YYC",
+			"01K835D8C4EKW4ACJ08W2ZQRZ0",
+			"01K8AC5GX81VS7CHEKYX1Z164P"
+		],
+		"parents": [
+			{
+				"ulid": "01K82STC2HGV97G3HVB3CWQVNW",
+				"minTime": 1761019939552,
+				"maxTime": 1761026400000
+			},
+			{
+				"ulid": "01K835D8ATEKQBCPJMG8190YYC",
+				"minTime": 1761026976867,
+				"maxTime": 1761033600000
+			},
+			{
+				"ulid": "01K835D8C4EKW4ACJ08W2ZQRZ0",
+				"minTime": 1761033600000,
+				"maxTime": 1761033772468
+			},
+			{
+				"ulid": "01K8AC5GX81VS7CHEKYX1Z164P",
+				"minTime": 1761042109090,
+				"maxTime": 1761048000000
+			}
+		]
+	},
+	"version": 1,
+	"out_of_order": false,
+	"thanos": {
+		"labels": {},
+		"downsample": {
+			"resolution": 0
+		},
+		"source": "compactor",
+		"segment_files": [
+			"000001"
+		],
+		"files": [
+			{
+				"rel_path": "chunks/000001",
+				"size_bytes": 595572
+			},
+			{
+				"rel_path": "index",
+				"size_bytes": 49533
+			},
+			{
+				"rel_path": "meta.json"
+			}
+		]
+	}
+}

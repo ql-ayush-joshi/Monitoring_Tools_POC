@@ -10,6 +10,16 @@ processors:
   batch:
     timeout: 5s
     send_batch_size: 100
+    
+  # Resource processor to ensure all metrics have technology labels
+  resource:
+    attributes:
+      - key: cluster
+        value: "production-cluster"
+        action: upsert
+      - key: collector.version
+        value: "v0.102.0"
+        action: upsert
 
 exporters:
   # Export logs to Loki
@@ -25,13 +35,17 @@ exporters:
   # Export metrics to Prometheus (Collector exposes metrics)
   prometheus:
     endpoint: "0.0.0.0:8889"
+    
+  # Adding logging for debuging
+  logging:
+    verbosity: detailed
 
 service:
   pipelines:
     logs:
       receivers: [otlp]
       processors: [batch]
-      exporters: [loki]
+      exporters: [loki, logging]  # Adding logging for debuging
     traces:
       receivers: [otlp]
       processors: [batch]
